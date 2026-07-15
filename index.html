@@ -1,1044 +1,1000 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
-  <meta charset="UTF-8" />
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  />
-
-  <meta
-    name="description"
-    content="台北飛東京的 9 月便宜機票比較"
-  />
-
-  <title>東京機票候選｜SaveFlow</title>
-
-  <style>
-    :root {
-      color-scheme: dark;
-
-      --bg: #070b14;
-      --bg-soft: #0f172a;
-      --panel: rgba(19, 28, 47, 0.82);
-      --panel-soft: rgba(255, 255, 255, 0.055);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --line: rgba(255, 255, 255, 0.11);
-
-      --primary: #ff8a00;
-      --primary-soft: rgba(255, 138, 0, 0.14);
-
-      --blue: #4ea1ff;
-      --blue-soft: rgba(78, 161, 255, 0.14);
-
-      --green: #5eead4;
-      --green-soft: rgba(94, 234, 212, 0.13);
-
-      --yellow: #facc15;
-      --yellow-soft: rgba(250, 204, 21, 0.13);
-
-      --red: #fb7185;
-
-      --shadow:
-        0 28px 90px rgba(0, 0, 0, 0.38);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      color: var(--text);
-
-      font-family:
-        ui-rounded,
-        "SF Pro Rounded",
-        "Noto Sans TC",
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        sans-serif;
-
-      background:
-        radial-gradient(
-          circle at 15% 10%,
-          rgba(78, 161, 255, 0.23),
-          transparent 30%
-        ),
-        radial-gradient(
-          circle at 85% 8%,
-          rgba(255, 138, 0, 0.18),
-          transparent 28%
-        ),
-        linear-gradient(
-          135deg,
-          var(--bg),
-          var(--bg-soft)
-        );
-    }
-
-    body::before {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-
-      content: "";
-
-      background-image:
-        linear-gradient(
-          rgba(255, 255, 255, 0.025) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.025) 1px,
-          transparent 1px
-        );
-
-      background-size: 44px 44px;
-
-      mask-image:
-        linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.9),
-          transparent 90%
-        );
-    }
-
-    button,
-    a {
-      font: inherit;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .page {
-      width: min(1160px, calc(100% - 32px));
-      margin: 0 auto;
-      padding-bottom: 64px;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 24px 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      place-items: center;
-
-      border: 1px solid rgba(255, 138, 0, 0.35);
-      border-radius: 15px;
-
-      color: #111827;
-      background:
-        linear-gradient(
-          135deg,
-          var(--primary),
-          #ffb000
-        );
-
-      box-shadow:
-        0 12px 34px rgba(255, 138, 0, 0.2);
-
-      font-size: 22px;
-    }
-
-    .brand strong {
-      display: block;
-      font-size: 18px;
-    }
-
-    .brand span {
-      display: block;
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .refresh-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-
-      padding: 10px 14px;
-
-      border: 1px solid var(--line);
-      border-radius: 999px;
-
-      color: var(--text);
-      background: var(--panel-soft);
-
-      cursor: pointer;
-    }
-
-    .refresh-button:hover {
-      border-color: rgba(78, 161, 255, 0.45);
-      background: var(--blue-soft);
-    }
-
-    .refresh-button:disabled {
-      cursor: wait;
-      opacity: 0.6;
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 20px;
-
-      margin-top: 22px;
-    }
-
-    .panel {
-      border: 1px solid var(--line);
-      border-radius: 28px;
-
-      background:
-        linear-gradient(
-          180deg,
-          var(--panel),
-          var(--panel-soft)
-        );
-
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-    }
-
-    .hero-main {
-      position: relative;
-      overflow: hidden;
-      padding: 38px;
-    }
-
-    .hero-main::after {
-      position: absolute;
-      right: 22px;
-      bottom: 5px;
-
-      content: "TPE → TYO";
-
-      color: rgba(255, 255, 255, 0.045);
-      font-size: clamp(44px, 7vw, 88px);
-      font-weight: 1000;
-      letter-spacing: -0.08em;
-      white-space: nowrap;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-
-      padding: 8px 12px;
-
-      border: 1px solid rgba(78, 161, 255, 0.3);
-      border-radius: 999px;
-
-      color: var(--blue);
-      background: var(--blue-soft);
-
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-    }
-
-    h1 {
-      max-width: 720px;
-      margin: 22px 0 14px;
-
-      font-size: clamp(38px, 6vw, 60px);
-      line-height: 1.3;
-      letter-spacing: -0.065em;
-    }
-
-    .hero-description {
-      position: relative;
-      z-index: 1;
-
-      max-width: 680px;
-      margin: 0;
-
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.9;
-    }
-
-    .hero-tags {
-      position: relative;
-      z-index: 1;
-
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-
-      margin-top: 24px;
-    }
-
-    .hero-tags span {
-      padding: 8px 11px;
-
-      border: 1px solid var(--line);
-      border-radius: 999px;
-
-      color: var(--muted);
-      background: var(--panel-soft);
-
-      font-size: 13px;
-    }
-
-    .best-panel {
-      display: flex;
-      min-height: 320px;
-      padding: 28px;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .best-label {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .best-price {
-      margin: 14px 0 6px;
-      color: var(--green);
-
-      font-size: clamp(42px, 6vw, 66px);
-      font-weight: 1000;
-      letter-spacing: -0.07em;
-    }
-
-    .best-route {
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .best-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-
-      margin-top: 22px;
-      padding: 13px 16px;
-
-      border: 1px solid rgba(255, 138, 0, 0.4);
-      border-radius: 16px;
-
-      color: #111827;
-      background:
-        linear-gradient(
-          135deg,
-          var(--primary),
-          #ffb000
-        );
-
-      font-weight: 950;
-    }
-
-    .best-button:hover {
-      filter: brightness(1.07);
-    }
-
-    .section-head {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 20px;
-
-      margin: 42px 0 16px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 28px;
-      letter-spacing: -0.04em;
-    }
-
-    .section-head p {
-      margin: 7px 0 0;
-      color: var(--muted);
-    }
-
-    .last-updated {
-      color: var(--muted);
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-
-      margin-bottom: 18px;
-    }
-
-    .summary-card {
-      padding: 18px;
-
-      border: 1px solid var(--line);
-      border-radius: 21px;
-
-      background: var(--panel-soft);
-    }
-
-    .summary-card span {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .summary-card strong {
-      display: block;
-      margin-top: 8px;
-
-      font-size: 25px;
-      letter-spacing: -0.035em;
-    }
-
-    .flight-grid {
-      display: grid;
-      gap: 15px;
-    }
-
-    .flight-card {
-      position: relative;
-      overflow: hidden;
-
-      padding: 22px;
-
-      border: 1px solid var(--line);
-      border-radius: 25px;
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.065),
-          rgba(255, 255, 255, 0.025)
-        );
-
-      transition:
-        transform 0.18s ease,
-        border-color 0.18s ease,
-        background 0.18s ease;
-    }
-
-    .flight-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(78, 161, 255, 0.4);
-      background: rgba(78, 161, 255, 0.07);
-    }
-
-    .flight-card.best {
-      border-color: rgba(94, 234, 212, 0.4);
-      background:
-        linear-gradient(
-          145deg,
-          rgba(94, 234, 212, 0.11),
-          rgba(255, 255, 255, 0.03)
-        );
-    }
-
-    .rank {
-      position: absolute;
-      top: 0;
-      left: 0;
-
-      display: grid;
-      min-width: 46px;
-      height: 34px;
-      place-items: center;
-
-      border-radius: 0 0 14px 0;
-
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.07);
-
-      font-size: 12px;
-      font-weight: 950;
-    }
-
-    .flight-card.best .rank {
-      color: #052e2b;
-      background: var(--green);
-    }
-
-    .flight-main {
-      display: grid;
-      grid-template-columns: 1.1fr 1.5fr auto;
-      gap: 24px;
-      align-items: center;
-
-      padding-left: 24px;
-    }
-
-    .airline {
-      min-width: 0;
-    }
-
-    .airline-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-
-      padding: 5px 8px;
-
-      border: 1px solid var(--line);
-      border-radius: 999px;
-
-      color: var(--muted);
-      background: var(--panel-soft);
-
-      font-size: 11px;
-      font-weight: 850;
-    }
-
-    .badge.primary {
-      border-color: rgba(94, 234, 212, 0.35);
-      color: var(--green);
-      background: var(--green-soft);
-    }
-
-    .badge.secondary {
-      border-color: rgba(250, 204, 21, 0.35);
-      color: var(--yellow);
-      background: var(--yellow-soft);
-    }
-
-    .airline h3 {
-      overflow: hidden;
-      margin: 0;
-
-      font-size: 20px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .airline p {
-      margin: 7px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .route {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 15px;
-      align-items: center;
-    }
-
-    .airport {
-      text-align: center;
-    }
-
-    .airport strong {
-      display: block;
-      font-size: 24px;
-    }
-
-    .airport span {
-      display: block;
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .route-line {
-      display: flex;
-      min-width: 110px;
-      align-items: center;
-      gap: 8px;
-
-      color: var(--blue);
-      font-size: 18px;
-    }
-
-    .route-line::before,
-    .route-line::after {
-      height: 1px;
-      flex: 1;
-      content: "";
-      background: var(--line);
-    }
-
-    .price-box {
-      min-width: 150px;
-      text-align: right;
-    }
-
-    .price-box small {
-      display: block;
-      color: var(--muted);
-    }
-
-    .price-box strong {
-      display: block;
-      margin-top: 5px;
-
-      color: var(--green);
-      font-size: 28px;
-      letter-spacing: -0.04em;
-    }
-
-    .price-box a {
-      display: inline-flex;
-      margin-top: 10px;
-      padding: 8px 11px;
-
-      border: 1px solid var(--line);
-      border-radius: 11px;
-
-      color: var(--text);
-      background: var(--panel-soft);
-
-      font-size: 12px;
-      font-weight: 850;
-    }
-
-    .price-box a:hover {
-      border-color: rgba(255, 138, 0, 0.4);
-      background: var(--primary-soft);
-    }
-
-    details {
-      margin-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-
-    summary {
-      padding-top: 16px;
-
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .flight-summary {
-      margin: 14px 0 0;
-      padding: 15px;
-
-      border: 1px solid var(--line);
-      border-radius: 16px;
-
-      color: #cbd5e1;
-      background: rgba(0, 0, 0, 0.16);
-
-      font-family:
-        ui-monospace,
-        SFMono-Regular,
-        Menlo,
-        monospace;
-
-      font-size: 12px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-
-    .state {
-      padding: 60px 24px;
-      text-align: center;
-    }
-
-    .state strong {
-      display: block;
-      font-size: 22px;
-    }
-
-    .state p {
-      margin: 10px 0 0;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .error {
-      color: var(--red);
-    }
-
-    .footer {
-      padding: 44px 0 16px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-      }
-
-      .flight-main {
-        grid-template-columns: 1fr;
-      }
-
-      .route {
-        max-width: 440px;
-      }
-
-      .price-box {
-        text-align: left;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .page {
-        width: min(100% - 20px, 1160px);
-      }
-
-      .nav {
-        align-items: flex-start;
-        gap: 14px;
-        flex-direction: column;
-      }
-
-      .hero-main,
-      .best-panel {
-        padding: 24px;
-      }
-
-      .summary-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section-head {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .flight-card {
-        padding: 20px 16px;
-      }
-
-      .flight-main {
-        padding-left: 15px;
-      }
-
-      .route {
-        grid-template-columns: 1fr auto 1fr;
-        gap: 8px;
-      }
-
-      .route-line {
-        min-width: 54px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta name="description" content="台北飛東京的 9 月便宜機票比較" />
+
+    <title>東京機票候選｜SaveFlow</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+
+            --bg: #070b14;
+            --bg-soft: #0f172a;
+            --panel: rgba(19, 28, 47, 0.82);
+            --panel-soft: rgba(255, 255, 255, 0.055);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --line: rgba(255, 255, 255, 0.11);
+
+            --primary: #ff8a00;
+            --primary-soft: rgba(255, 138, 0, 0.14);
+
+            --blue: #4ea1ff;
+            --blue-soft: rgba(78, 161, 255, 0.14);
+
+            --green: #5eead4;
+            --green-soft: rgba(94, 234, 212, 0.13);
+
+            --yellow: #facc15;
+            --yellow-soft: rgba(250, 204, 21, 0.13);
+
+            --red: #fb7185;
+
+            --shadow:
+                0 28px 90px rgba(0, 0, 0, 0.38);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+
+            font-family:
+                ui-rounded,
+                "SF Pro Rounded",
+                "Noto Sans TC",
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                sans-serif;
+
+            background:
+                radial-gradient(circle at 15% 10%,
+                    rgba(78, 161, 255, 0.23),
+                    transparent 30%),
+                radial-gradient(circle at 85% 8%,
+                    rgba(255, 138, 0, 0.18),
+                    transparent 28%),
+                linear-gradient(135deg,
+                    var(--bg),
+                    var(--bg-soft));
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+
+            content: "";
+
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px,
+                    transparent 1px),
+                linear-gradient(90deg,
+                    rgba(255, 255, 255, 0.025) 1px,
+                    transparent 1px);
+
+            background-size: 44px 44px;
+
+            mask-image:
+                linear-gradient(to bottom,
+                    rgba(0, 0, 0, 0.9),
+                    transparent 90%);
+        }
+
+        button,
+        a {
+            font: inherit;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            width: min(1160px, calc(100% - 32px));
+            margin: 0 auto;
+            padding-bottom: 64px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 24px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+
+            border: 1px solid rgba(255, 138, 0, 0.35);
+            border-radius: 15px;
+
+            color: #111827;
+            background:
+                linear-gradient(135deg,
+                    var(--primary),
+                    #ffb000);
+
+            box-shadow:
+                0 12px 34px rgba(255, 138, 0, 0.2);
+
+            font-size: 22px;
+        }
+
+        .brand strong {
+            display: block;
+            font-size: 18px;
+        }
+
+        .brand span {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .refresh-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 10px 14px;
+
+            border: 1px solid var(--line);
+            border-radius: 999px;
+
+            color: var(--text);
+            background: var(--panel-soft);
+
+            cursor: pointer;
+        }
+
+        .refresh-button:hover {
+            border-color: rgba(78, 161, 255, 0.45);
+            background: var(--blue-soft);
+        }
+
+        .refresh-button:disabled {
+            cursor: wait;
+            opacity: 0.6;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 20px;
+
+            margin-top: 22px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 28px;
+
+            background:
+                linear-gradient(180deg,
+                    var(--panel),
+                    var(--panel-soft));
+
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-main {
+            position: relative;
+            overflow: hidden;
+            padding: 38px;
+        }
+
+        .hero-main::after {
+            position: absolute;
+            right: 22px;
+            bottom: 5px;
+
+            content: "TPE → TYO";
+
+            color: rgba(255, 255, 255, 0.045);
+            font-size: clamp(44px, 7vw, 88px);
+            font-weight: 1000;
+            letter-spacing: -0.08em;
+            white-space: nowrap;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 8px 12px;
+
+            border: 1px solid rgba(78, 161, 255, 0.3);
+            border-radius: 999px;
+
+            color: var(--blue);
+            background: var(--blue-soft);
+
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+
+        h1 {
+            max-width: 720px;
+            margin: 22px 0 14px;
+
+            font-size: clamp(38px, 6vw, 60px);
+            line-height: 1.3;
+            letter-spacing: -0.065em;
+        }
+
+        .hero-description {
+            position: relative;
+            z-index: 1;
+
+            max-width: 680px;
+            margin: 0;
+
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .hero-tags {
+            position: relative;
+            z-index: 1;
+
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+
+            margin-top: 24px;
+        }
+
+        .hero-tags span {
+            padding: 8px 11px;
+
+            border: 1px solid var(--line);
+            border-radius: 999px;
+
+            color: var(--muted);
+            background: var(--panel-soft);
+
+            font-size: 13px;
+        }
+
+        .best-panel {
+            display: flex;
+            min-height: 320px;
+            padding: 28px;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .best-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .best-price {
+            margin: 14px 0 6px;
+            color: var(--green);
+
+            font-size: clamp(42px, 6vw, 66px);
+            font-weight: 1000;
+            letter-spacing: -0.07em;
+        }
+
+        .best-route {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .best-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            margin-top: 22px;
+            padding: 13px 16px;
+
+            border: 1px solid rgba(255, 138, 0, 0.4);
+            border-radius: 16px;
+
+            color: #111827;
+            background:
+                linear-gradient(135deg,
+                    var(--primary),
+                    #ffb000);
+
+            font-weight: 950;
+        }
+
+        .best-button:hover {
+            filter: brightness(1.07);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+
+            margin: 42px 0 16px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -0.04em;
+        }
+
+        .section-head p {
+            margin: 7px 0 0;
+            color: var(--muted);
+        }
+
+        .last-updated {
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            padding: 18px;
+
+            border: 1px solid var(--line);
+            border-radius: 21px;
+
+            background: var(--panel-soft);
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-card strong {
+            display: block;
+            margin-top: 8px;
+
+            font-size: 25px;
+            letter-spacing: -0.035em;
+        }
+
+        .flight-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .flight-card {
+            position: relative;
+            overflow: hidden;
+
+            padding: 22px;
+
+            border: 1px solid var(--line);
+            border-radius: 25px;
+
+            background:
+                linear-gradient(145deg,
+                    rgba(255, 255, 255, 0.065),
+                    rgba(255, 255, 255, 0.025));
+
+            transition:
+                transform 0.18s ease,
+                border-color 0.18s ease,
+                background 0.18s ease;
+        }
+
+        .flight-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(78, 161, 255, 0.4);
+            background: rgba(78, 161, 255, 0.07);
+        }
+
+        .flight-card.best {
+            border-color: rgba(94, 234, 212, 0.4);
+            background:
+                linear-gradient(145deg,
+                    rgba(94, 234, 212, 0.11),
+                    rgba(255, 255, 255, 0.03));
+        }
+
+        .rank {
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            display: grid;
+            min-width: 46px;
+            height: 34px;
+            place-items: center;
+
+            border-radius: 0 0 14px 0;
+
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.07);
+
+            font-size: 12px;
+            font-weight: 950;
+        }
+
+        .flight-card.best .rank {
+            color: #052e2b;
+            background: var(--green);
+        }
+
+        .flight-main {
+            display: grid;
+            grid-template-columns: 1.1fr 1.5fr auto;
+            gap: 24px;
+            align-items: center;
+
+            padding-left: 24px;
+        }
+
+        .airline {
+            min-width: 0;
+        }
+
+        .airline-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 5px 8px;
+
+            border: 1px solid var(--line);
+            border-radius: 999px;
+
+            color: var(--muted);
+            background: var(--panel-soft);
+
+            font-size: 11px;
+            font-weight: 850;
+        }
+
+        .badge.primary {
+            border-color: rgba(94, 234, 212, 0.35);
+            color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .badge.secondary {
+            border-color: rgba(250, 204, 21, 0.35);
+            color: var(--yellow);
+            background: var(--yellow-soft);
+        }
+
+        .airline h3 {
+            overflow: hidden;
+            margin: 0;
+
+            font-size: 20px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .airline p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .route {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .airport {
+            text-align: center;
+        }
+
+        .airport strong {
+            display: block;
+            font-size: 24px;
+        }
+
+        .airport span {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .route-line {
+            display: flex;
+            min-width: 110px;
+            align-items: center;
+            gap: 8px;
+
+            color: var(--blue);
+            font-size: 18px;
+        }
+
+        .route-line::before,
+        .route-line::after {
+            height: 1px;
+            flex: 1;
+            content: "";
+            background: var(--line);
+        }
+
+        .price-box {
+            min-width: 150px;
+            text-align: right;
+        }
+
+        .price-box small {
+            display: block;
+            color: var(--muted);
+        }
+
+        .price-box strong {
+            display: block;
+            margin-top: 5px;
+
+            color: var(--green);
+            font-size: 28px;
+            letter-spacing: -0.04em;
+        }
+
+        .price-box a {
+            display: inline-flex;
+            margin-top: 10px;
+            padding: 8px 11px;
+
+            border: 1px solid var(--line);
+            border-radius: 11px;
+
+            color: var(--text);
+            background: var(--panel-soft);
+
+            font-size: 12px;
+            font-weight: 850;
+        }
+
+        .price-box a:hover {
+            border-color: rgba(255, 138, 0, 0.4);
+            background: var(--primary-soft);
+        }
+
+        details {
+            margin-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        summary {
+            padding-top: 16px;
+
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .flight-summary {
+            margin: 14px 0 0;
+            padding: 15px;
+
+            max-width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid var(--line);
+            border-radius: 16px;
+
+            color: #cbd5e1;
+            background: rgba(0, 0, 0, 0.16);
+
+            font-family:
+                ui-monospace,
+                SFMono-Regular,
+                Menlo,
+                monospace;
+
+            font-size: 12px;
+            line-height: 1.7;
+
+            white-space: pre;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+
+        .state {
+            padding: 60px 24px;
+            text-align: center;
+        }
+
+        .state strong {
+            display: block;
+            font-size: 22px;
+        }
+
+        .state p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .error {
+            color: var(--red);
+        }
+
+        .footer {
+            padding: 44px 0 16px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .flight-main {
+                grid-template-columns: 1fr;
+            }
+
+            .route {
+                max-width: 440px;
+            }
+
+            .price-box {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 20px, 1160px);
+            }
+
+            .nav {
+                align-items: flex-start;
+                gap: 14px;
+                flex-direction: column;
+            }
+
+            .hero-main,
+            .best-panel {
+                padding: 24px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .flight-card {
+                padding: 20px 16px;
+            }
+
+            .flight-main {
+                padding-left: 15px;
+            }
+
+            .route {
+                grid-template-columns: 1fr auto 1fr;
+                gap: 8px;
+            }
+
+            .route-line {
+                min-width: 54px;
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <main class="page">
-    <nav class="nav">
-      <a class="brand" href="#">
-        <!-- <span class="brand-icon">✈️</span> -->
+    <main class="page">
+        <nav class="nav">
+            <a class="brand" href="#">
+                <!-- <span class="brand-icon">✈️</span> -->
 
-        <div>
-          <strong>東京見面計畫</strong>
-          <span>Powered by SaveFlow</span>
-        </div>
-      </a>
+                <div>
+                    <strong>東京見面計畫</strong>
+                    <span>Powered by SaveFlow</span>
+                </div>
+            </a>
 
-      <button
-        id="refreshButton"
-        class="refresh-button"
-        type="button"
-      >
-        ↻ 重新整理價格
-      </button>
-    </nav>
+            <button id="refreshButton" class="refresh-button" type="button">
+                ↻ 重新整理價格
+            </button>
+        </nav>
 
-    <section class="hero">
-      <div class="panel hero-main">
-        <span class="eyebrow">
-          SEPTEMBER FLIGHT WATCH
-        </span>
+        <section class="hero">
+            <div class="panel hero-main">
+                <span class="eyebrow">
+                    SEPTEMBER FLIGHT WATCH
+                </span>
 
-        <h1>
-          九月來東京，<br />
-          哪個日期最划算？
-        </h1>
+                <h1>
+                    九月來東京，<br />
+                    哪個日期最划算？
+                </h1>
 
-        <p class="hero-description">
-          我把目前找到的台北飛東京直飛航班整理在這裡，
-          包含不同日期、航空公司與抵達機場。
-          價格會持續更新，再一起挑最適合的時間。
-        </p>
+                <p class="hero-description">
+                    我把目前找到的台北飛東京直飛航班整理在這裡，
+                    包含不同日期、航空公司與抵達機場。
+                    價格會持續更新，再一起挑最適合的時間。
+                </p>
 
-        <div class="hero-tags">
-          <span>桃園 TPE 出發</span>
-          <span>成田 NRT／羽田 HND</span>
-          <span>約 14～18 天</span>
-          <span>1 位成人</span>
-        </div>
-      </div>
+                <div class="hero-tags">
+                    <span>桃園 TPE 出發</span>
+                    <span>成田 NRT／羽田 HND</span>
+                    <span>約 14～18 天</span>
+                    <span>1 位成人</span>
+                </div>
+            </div>
 
-      <aside class="panel best-panel">
-        <div>
-          <div class="best-label">
-            目前最划算
-          </div>
+            <aside class="panel best-panel">
+                <div>
+                    <div class="best-label">
+                        目前最划算
+                    </div>
 
-          <div
-            id="bestPrice"
-            class="best-price"
-          >
-            載入中
-          </div>
+                    <div id="bestPrice" class="best-price">
+                        載入中
+                    </div>
 
-          <div
-            id="bestRoute"
-            class="best-route"
-          >
-            正在讀取最新機票資料……
-          </div>
-        </div>
+                    <div id="bestRoute" class="best-route">
+                        正在讀取最新機票資料……
+                    </div>
+                </div>
 
-        <a
-          id="bestLink"
-          class="best-button"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          hidden
-        >
-          查看這組航班
-        </a>
-      </aside>
-    </section>
+                <a id="bestLink" class="best-button" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                    查看這組航班
+                </a>
+            </aside>
+        </section>
 
-    <section>
-      <div class="section-head">
-        <div>
-          <h2>目前候選航班</h2>
-          <p>
-            依價格由低到高排列，點開可查看 Trip.com 原始內容。
-          </p>
-        </div>
+        <section>
+            <div class="section-head">
+                <div>
+                    <h2>目前候選航班</h2>
+                    <p>
+                        依價格由低到高排列，點開可查看 Trip.com 原始內容。
+                    </p>
+                </div>
 
-        <div
-          id="lastUpdated"
-          class="last-updated"
-        >
-          讀取中……
-        </div>
-      </div>
+                <div id="lastUpdated" class="last-updated">
+                    讀取中……
+                </div>
+            </div>
 
-      <div class="summary-grid">
-        <article class="summary-card">
-          <span>候選數量</span>
-          <strong id="flightCount">—</strong>
-        </article>
+            <div class="summary-grid">
+                <article class="summary-card">
+                    <span>候選數量</span>
+                    <strong id="flightCount">—</strong>
+                </article>
 
-        <article class="summary-card">
-          <span>最低價格</span>
-          <strong id="lowestPrice">—</strong>
-        </article>
+                <article class="summary-card">
+                    <span>最低價格</span>
+                    <strong id="lowestPrice">—</strong>
+                </article>
 
-        <article class="summary-card">
-          <span>價格區間</span>
-          <strong id="priceRange">—</strong>
-        </article>
-      </div>
+                <article class="summary-card">
+                    <span>價格區間</span>
+                    <strong id="priceRange">—</strong>
+                </article>
+            </div>
 
-      <div
-        id="flightList"
-        class="flight-grid"
-      >
-        <div class="panel state">
-          <strong>正在載入機票資料</strong>
-          <p>
-            正在從 SaveFlow 資料庫取得最新結果。
-          </p>
-        </div>
-      </div>
-    </section>
+            <div id="flightList" class="flight-grid">
+                <div class="panel state">
+                    <strong>正在載入機票資料</strong>
+                    <p>
+                        正在從 SaveFlow 資料庫取得最新結果。
+                    </p>
+                </div>
+            </div>
+        </section>
 
-    <footer class="footer">
-      航班價格可能隨時變動，實際票價、行李與付款條件
-      請以 Trip.com 最終結帳畫面為準。
-      <br />
-      這是一個專門為我們找見面機票的小工具。
-    </footer>
-  </main>
+        <footer class="footer">
+            航班價格可能隨時變動，實際票價、行李與付款條件
+            請以 Trip.com 最終結帳畫面為準。
+            <br />
+            這是一個專門為我們找見面機票的小工具。
+        </footer>
+    </main>
 
-  <script type="module">
-    import {
-      createClient,
-    } from "https://esm.sh/@supabase/supabase-js@2";
+    <script type="module">
+        import {
+            createClient,
+        } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // =====================================================
-    // Supabase 設定
-    // =====================================================
+        // =====================================================
+        // Supabase 設定
+        // =====================================================
 
-    const SUPABASE_URL =
-      "https://rrukbblbbizycawbvprr.supabase.co";
+        const SUPABASE_URL =
+            "https://rrukbblbbizycawbvprr.supabase.co";
 
-    // 請換成 anon / publishable key。
-    // 絕對不要放 service_role key。
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_r4au429bqxD2XwaiQAvwcw_ytAlHh4m";
+        // 請換成 anon / publishable key。
+        // 絕對不要放 service_role key。
+        const SUPABASE_ANON_KEY =
+            "sb_publishable_r4au429bqxD2XwaiQAvwcw_ytAlHh4m";
 
-    const supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
-    );
+        const supabase = createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+        );
 
-    // 目前資料庫中最新 9 筆
-    const FLIGHT_LIMIT = 9;
+        // 目前資料庫中最新 9 筆
+        const FLIGHT_LIMIT = 9;
 
-    const flightList =
-      document.querySelector("#flightList");
+        const flightList =
+            document.querySelector("#flightList");
 
-    const refreshButton =
-      document.querySelector("#refreshButton");
+        const refreshButton =
+            document.querySelector("#refreshButton");
 
-    // =====================================================
-    // 工具函式
-    // =====================================================
+        // =====================================================
+        // 工具函式
+        // =====================================================
 
-    function formatPrice(value) {
-      if (
-        value === null ||
-        value === undefined
-      ) {
-        return "價格待確認";
-      }
+        function formatPrice(value) {
+            if (
+                value === null ||
+                value === undefined
+            ) {
+                return "價格待確認";
+            }
 
-      return `NT$${Number(value).toLocaleString(
-        "zh-TW",
-      )}`;
-    }
+            return `NT$${Number(value).toLocaleString(
+                "zh-TW",
+            )}`;
+        }
 
-    function formatDate(value) {
-      if (!value) {
-        return "日期待確認";
-      }
+        function formatDate(value) {
+            if (!value) {
+                return "日期待確認";
+            }
 
-      const date = new Date(
-        `${value}T00:00:00+08:00`,
-      );
+            const date = new Date(
+                `${value}T00:00:00+08:00`,
+            );
 
-      return new Intl.DateTimeFormat(
-        "zh-TW",
-        {
-          month: "numeric",
-          day: "numeric",
-          weekday: "short",
-        },
-      ).format(date);
-    }
+            return new Intl.DateTimeFormat(
+                "zh-TW",
+                {
+                    month: "numeric",
+                    day: "numeric",
+                    weekday: "short",
+                },
+            ).format(date);
+        }
 
-    function formatDateTime(value) {
-      if (!value) {
-        return "更新時間待確認";
-      }
+        function formatDateTime(value) {
+            if (!value) {
+                return "更新時間待確認";
+            }
 
-      return new Intl.DateTimeFormat(
-        "zh-TW",
-        {
-          month: "numeric",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        },
-      ).format(new Date(value));
-    }
+            return new Intl.DateTimeFormat(
+                "zh-TW",
+                {
+                    month: "numeric",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                },
+            ).format(new Date(value));
+        }
 
-    function calculateStayDays(
-      departureDate,
-      returnDate,
-    ) {
-      if (!departureDate || !returnDate) {
-        return null;
-      }
+        function calculateStayDays(
+            departureDate,
+            returnDate,
+        ) {
+            if (!departureDate || !returnDate) {
+                return null;
+            }
 
-      const departure = new Date(
-        `${departureDate}T00:00:00Z`,
-      );
+            const departure = new Date(
+                `${departureDate}T00:00:00Z`,
+            );
 
-      const returning = new Date(
-        `${returnDate}T00:00:00Z`,
-      );
+            const returning = new Date(
+                `${returnDate}T00:00:00Z`,
+            );
 
-      return Math.round(
-        (
-          returning.getTime() -
-          departure.getTime()
-        ) / 86400000,
-      );
-    }
+            return Math.round(
+                (
+                    returning.getTime() -
+                    departure.getTime()
+                ) / 86400000,
+            );
+        }
 
-    function getPriceBadge(price) {
-      if (price <= 8000) {
-        return {
-          className: "primary",
-          text: "🔥 超值得",
-        };
-      }
+        function getPriceBadge(price) {
+            if (price <= 8000) {
+                return {
+                    className: "primary",
+                    text: "🔥 超值得",
+                };
+            }
 
-      if (price <= 9000) {
-        return {
-          className: "secondary",
-          text: "值得注意",
-        };
-      }
+            if (price <= 9000) {
+                return {
+                    className: "secondary",
+                    text: "值得注意",
+                };
+            }
 
-      return {
-        className: "",
-        text: "目前候選",
-      };
-    }
+            return {
+                className: "",
+                text: "目前候選",
+            };
+        }
 
-    function escapeHtml(value = "") {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
+        function escapeHtml(value = "") {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
 
-    // =====================================================
-    // Supabase 查詢
-    // =====================================================
+        // =====================================================
+        // Supabase 查詢
+        // =====================================================
 
-    async function fetchFlights() {
-      const {
-        data,
-        error,
-      } = await supabase
-        .from("flight_prices")
-        .select(`
+        async function fetchFlights() {
+            const {
+                data,
+                error,
+            } = await supabase
+                .from("flight_prices")
+                .select(`
           id,
           platform,
           origin,
@@ -1054,106 +1010,106 @@
           status,
           captured_at
         `)
-        .eq("status", "success")
-        .not("price", "is", null)
-        .order("captured_at", {
-          ascending: false,
-        })
-        .limit(FLIGHT_LIMIT);
+                .eq("status", "success")
+                .not("price", "is", null)
+                .order("captured_at", {
+                    ascending: false,
+                })
+                .limit(FLIGHT_LIMIT);
 
-      if (error) {
-        throw error;
-      }
+            if (error) {
+                throw error;
+            }
 
-      return (data || []).sort(
-        (a, b) =>
-          Number(a.price) -
-          Number(b.price),
-      );
-    }
+            return (data || []).sort(
+                (a, b) =>
+                    Number(a.price) -
+                    Number(b.price),
+            );
+        }
 
-    // =====================================================
-    // 畫面顯示
-    // =====================================================
+        // =====================================================
+        // 畫面顯示
+        // =====================================================
 
-    function renderSummary(flights) {
-      const flightCount =
-        document.querySelector("#flightCount");
+        function renderSummary(flights) {
+            const flightCount =
+                document.querySelector("#flightCount");
 
-      const lowestPrice =
-        document.querySelector("#lowestPrice");
+            const lowestPrice =
+                document.querySelector("#lowestPrice");
 
-      const priceRange =
-        document.querySelector("#priceRange");
+            const priceRange =
+                document.querySelector("#priceRange");
 
-      const lastUpdated =
-        document.querySelector("#lastUpdated");
+            const lastUpdated =
+                document.querySelector("#lastUpdated");
 
-      flightCount.textContent =
-        `${flights.length} 筆`;
+            flightCount.textContent =
+                `${flights.length} 筆`;
 
-      const prices = flights
-        .map((flight) => Number(flight.price))
-        .filter(Number.isFinite);
+            const prices = flights
+                .map((flight) => Number(flight.price))
+                .filter(Number.isFinite);
 
-      if (!prices.length) {
-        lowestPrice.textContent = "—";
-        priceRange.textContent = "—";
-        return;
-      }
+            if (!prices.length) {
+                lowestPrice.textContent = "—";
+                priceRange.textContent = "—";
+                return;
+            }
 
-      const minimum = Math.min(...prices);
-      const maximum = Math.max(...prices);
+            const minimum = Math.min(...prices);
+            const maximum = Math.max(...prices);
 
-      lowestPrice.textContent =
-        formatPrice(minimum);
+            lowestPrice.textContent =
+                formatPrice(minimum);
 
-      priceRange.textContent =
-        `${formatPrice(minimum)}～${formatPrice(maximum)}`;
+            priceRange.textContent =
+                `${formatPrice(minimum)}～${formatPrice(maximum)}`;
 
-      const latestCapturedAt = flights
-        .map((flight) => flight.captured_at)
-        .filter(Boolean)
-        .sort()
-        .at(-1);
+            const latestCapturedAt = flights
+                .map((flight) => flight.captured_at)
+                .filter(Boolean)
+                .sort()
+                .at(-1);
 
-      lastUpdated.textContent =
-        `最後更新：${formatDateTime(
-          latestCapturedAt,
-        )}`;
-    }
+            lastUpdated.textContent =
+                `最後更新：${formatDateTime(
+                    latestCapturedAt,
+                )}`;
+        }
 
-    function renderBestFlight(flight) {
-      const bestPrice =
-        document.querySelector("#bestPrice");
+        function renderBestFlight(flight) {
+            const bestPrice =
+                document.querySelector("#bestPrice");
 
-      const bestRoute =
-        document.querySelector("#bestRoute");
+            const bestRoute =
+                document.querySelector("#bestRoute");
 
-      const bestLink =
-        document.querySelector("#bestLink");
+            const bestLink =
+                document.querySelector("#bestLink");
 
-      if (!flight) {
-        bestPrice.textContent = "尚無資料";
-        bestRoute.textContent =
-          "目前還沒有可顯示的航班。";
-        bestLink.hidden = true;
-        return;
-      }
+            if (!flight) {
+                bestPrice.textContent = "尚無資料";
+                bestRoute.textContent =
+                    "目前還沒有可顯示的航班。";
+                bestLink.hidden = true;
+                return;
+            }
 
-      const stayDays = calculateStayDays(
-        flight.departure_date,
-        flight.return_date,
-      );
+            const stayDays = calculateStayDays(
+                flight.departure_date,
+                flight.return_date,
+            );
 
-      bestPrice.textContent =
-        formatPrice(flight.price);
+            bestPrice.textContent =
+                formatPrice(flight.price);
 
-      bestRoute.innerHTML = `
+            bestRoute.innerHTML = `
         <strong>
           ${escapeHtml(
-            flight.airline || "航空公司待確認",
-          )}
+                flight.airline || "航空公司待確認",
+            )}
         </strong>
         <br />
         ${formatDate(flight.departure_date)}
@@ -1164,21 +1120,21 @@
         ${escapeHtml(flight.origin || "TPE")}
         →
         ${escapeHtml(
-          flight.destination || "東京",
-        )}
+                flight.destination || "東京",
+            )}
       `;
 
-      if (flight.search_url) {
-        bestLink.href = flight.search_url;
-        bestLink.hidden = false;
-      } else {
-        bestLink.hidden = true;
-      }
-    }
+            if (flight.search_url) {
+                bestLink.href = flight.search_url;
+                bestLink.hidden = false;
+            } else {
+                bestLink.hidden = true;
+            }
+        }
 
-    function renderFlights(flights) {
-      if (!flights.length) {
-        flightList.innerHTML = `
+        function renderFlights(flights) {
+            if (!flights.length) {
+                flightList.innerHTML = `
           <div class="panel state">
             <strong>目前沒有航班資料</strong>
             <p>
@@ -1188,42 +1144,48 @@
           </div>
         `;
 
-        return;
-      }
+                return;
+            }
 
-      flightList.innerHTML = flights
-        .map((flight, index) => {
-          const stayDays = calculateStayDays(
-            flight.departure_date,
-            flight.return_date,
-          );
+            flightList.innerHTML = flights
+                .map((flight, index) => {
+                    const stayDays = calculateStayDays(
+                        flight.departure_date,
+                        flight.return_date,
+                    );
 
-          const priceBadge = getPriceBadge(
-            Number(flight.price),
-          );
+                    const priceBadge = getPriceBadge(
+                        Number(flight.price),
+                    );
 
-          const isBest = index === 0;
+                    const isBest = index === 0;
 
-          const summary = escapeHtml(
-            flight.flight_summary ||
-            "沒有提供詳細航班內容。",
-          );
+                    const summary = escapeHtml(
+                        (
+                            flight.flight_summary ||
+                            "沒有提供詳細航班內容。"
+                        )
+                            .replace(/\r?\n/g, " ")
+                            .replace(/\s+/g, " ")
+                            .trim(),
+                    );
 
-          const searchButton = flight.search_url
-            ? `
+
+                    const searchButton = flight.search_url
+                        ? `
               <a
                 href="${escapeHtml(
-                  flight.search_url,
-                )}"
+                            flight.search_url,
+                        )}"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Trip.com 查看
               </a>
             `
-            : "";
+                        : "";
 
-          return `
+                    return `
             <article
               class="flight-card ${isBest ? "best" : ""}"
             >
@@ -1244,32 +1206,31 @@
                       直飛
                     </span>
 
-                    ${
-                      stayDays
-                        ? `
+                    ${stayDays
+                            ? `
                           <span class="badge">
                             ${stayDays} 天
                           </span>
                         `
-                        : ""
-                    }
+                            : ""
+                        }
                   </div>
 
                   <h3>
                     ${escapeHtml(
-                      flight.airline ||
-                      "航空公司待確認",
-                    )}
+                            flight.airline ||
+                            "航空公司待確認",
+                        )}
                   </h3>
 
                   <p>
                     ${formatDate(
-                      flight.departure_date,
-                    )}
+                            flight.departure_date,
+                        )}
                     →
                     ${formatDate(
-                      flight.return_date,
-                    )}
+                            flight.return_date,
+                        )}
                   </p>
                 </div>
 
@@ -1277,8 +1238,8 @@
                   <div class="airport">
                     <strong>
                       ${escapeHtml(
-                        flight.origin || "TPE",
-                      )}
+                            flight.origin || "TPE",
+                        )}
                     </strong>
 
                     <span>台北出發</span>
@@ -1291,19 +1252,18 @@
                   <div class="airport">
                     <strong>
                       ${escapeHtml(
-                        flight.destination ||
-                        "TYO",
-                      )}
+                            flight.destination ||
+                            "TYO",
+                        )}
                     </strong>
 
                     <span>
-                      ${
-                        flight.destination === "HND"
-                          ? "羽田機場"
-                          : flight.destination === "NRT"
-                            ? "成田機場"
-                            : "東京"
-                      }
+                      ${flight.destination === "HND"
+                            ? "羽田機場"
+                            : flight.destination === "NRT"
+                                ? "成田機場"
+                                : "東京"
+                        }
                     </span>
                   </div>
                 </div>
@@ -1328,63 +1288,63 @@
               </details>
             </article>
           `;
-        })
-        .join("");
-    }
+                })
+                .join("");
+        }
 
-    function renderError(error) {
-      console.error(error);
+        function renderError(error) {
+            console.error(error);
 
-      flightList.innerHTML = `
+            flightList.innerHTML = `
         <div class="panel state">
           <strong class="error">
             航班資料讀取失敗
           </strong>
 
           <p>
-            ${
-              escapeHtml(error?.message) ||
-              "請確認 Supabase URL、Anon Key 與資料表權限。"
-            }
+            ${escapeHtml(error?.message) ||
+                "請確認 Supabase URL、Anon Key 與資料表權限。"
+                }
           </p>
         </div>
       `;
 
-      document.querySelector(
-        "#bestPrice",
-      ).textContent = "讀取失敗";
+            document.querySelector(
+                "#bestPrice",
+            ).textContent = "讀取失敗";
 
-      document.querySelector(
-        "#bestRoute",
-      ).textContent =
-        "請確認 Supabase 設定與 flight_prices 權限。";
-    }
+            document.querySelector(
+                "#bestRoute",
+            ).textContent =
+                "請確認 Supabase 設定與 flight_prices 權限。";
+        }
 
-    async function loadFlights() {
-      refreshButton.disabled = true;
-      refreshButton.textContent = "↻ 更新中";
+        async function loadFlights() {
+            refreshButton.disabled = true;
+            refreshButton.textContent = "↻ 更新中";
 
-      try {
-        const flights = await fetchFlights();
+            try {
+                const flights = await fetchFlights();
 
-        renderSummary(flights);
-        renderBestFlight(flights[0]);
-        renderFlights(flights);
-      } catch (error) {
-        renderError(error);
-      } finally {
-        refreshButton.disabled = false;
-        refreshButton.textContent =
-          "↻ 重新整理價格";
-      }
-    }
+                renderSummary(flights);
+                renderBestFlight(flights[0]);
+                renderFlights(flights);
+            } catch (error) {
+                renderError(error);
+            } finally {
+                refreshButton.disabled = false;
+                refreshButton.textContent =
+                    "↻ 重新整理價格";
+            }
+        }
 
-    refreshButton.addEventListener(
-      "click",
-      loadFlights,
-    );
+        refreshButton.addEventListener(
+            "click",
+            loadFlights,
+        );
 
-    loadFlights();
-  </script>
+        loadFlights();
+    </script>
 </body>
+
 </html>
